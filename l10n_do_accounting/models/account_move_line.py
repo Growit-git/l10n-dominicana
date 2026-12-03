@@ -36,8 +36,10 @@ class AccountMoveLine(models.Model):
                 )
 
     def _get_l10n_do_line_amounts(self):
-        group_itbis = self.env.ref("account.%s_tax_group_itbis" % self.company_id.id)
-        group_isr = self.env.ref("account.%s_tax_group_isr" % self.company_id.id)
+        # Una factura sin líneas (borrador recién creado) llega aquí con el conjunto vacío y company_id vacío: se usa la compañía activa.
+        company_id = (self.company_id or self.env.company).id
+        group_itbis = self.env.ref("account.%s_tax_group_itbis" % company_id)
+        group_isr = self.env.ref("account.%s_tax_group_isr" % company_id)
 
         tax_lines = self.filtered(
             lambda x: x.tax_group_id.id
